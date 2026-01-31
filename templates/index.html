@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chaveiro Digital - CPD</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <h1>Chaveiro Digital</h1>
+        <p>Controle simples de retirada de chaves do CPD</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Nova retirada</h2>
+      <form action="{{ url_for('withdraw') }}" method="post" class="form-grid">
+        <label>
+          Técnico
+          <input name="technician_name" required placeholder="Nome do técnico" />
+        </label>
+        <label>
+          Entregue por
+          <input name="delivered_by" required placeholder="Quem entregou" />
+        </label>
+        <label>
+          Chave
+          <select name="key_name" required>
+            <option value="">Selecione</option>
+            <option>Torre de TV</option>
+            <option>Torre da Alvorada</option>
+            <option>Torre da Associação</option>
+            <option>Torre PMSM</option>
+            <option>Rack Estação</option>
+            <option>Rack PIT</option>
+          </select>
+        </label>
+        <button type="submit" class="primary">Registrar retirada</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Chaves em uso</h2>
+      {% if active %}
+      <div class="table">
+        <div class="table-row table-header">
+          <div>Técnico</div>
+          <div>Entregue por</div>
+          <div>Chave</div>
+          <div>Retirada</div>
+          <div>Tempo com a chave</div>
+          <div>Ação</div>
+        </div>
+        {% for row in active %}
+        <div class="table-row">
+          <div>{{ row['technician_name'] }}</div>
+          <div>{{ row['delivered_by'] }}</div>
+          <div>{{ row['key_name'] }}</div>
+          <div>{{ row['withdrawn_at'] | format_datetime }}</div>
+          <div>{{ row['withdrawn_at'] | duration }}</div>
+          <div>
+            <form action="{{ url_for('return_key', withdrawal_id=row['id']) }}" method="post">
+              <button type="submit">Devolver</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p class="muted">Nenhuma chave em uso no momento.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Histórico recente</h2>
+      {% if history %}
+      <div class="table">
+        <div class="table-row table-header">
+          <div>Técnico</div>
+          <div>Entregue por</div>
+          <div>Chave</div>
+          <div>Retirada</div>
+          <div>Devolução</div>
+          <div>Tempo total</div>
+        </div>
+        {% for row in history %}
+        <div class="table-row">
+          <div>{{ row['technician_name'] }}</div>
+          <div>{{ row['delivered_by'] }}</div>
+          <div>{{ row['key_name'] }}</div>
+          <div>{{ row['withdrawn_at'] | format_datetime }}</div>
+          <div>{{ row['returned_at'] | format_datetime }}</div>
+          <div>{{ row['withdrawn_at'] | duration(row['returned_at']) }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p class="muted">Sem devoluções registradas.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
