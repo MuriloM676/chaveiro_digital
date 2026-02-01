@@ -50,6 +50,14 @@ h2 {
   gap: 16px;
 }
 
+.filter-grid {
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+
 label {
   display: flex;
   flex-direction: column;
@@ -106,6 +114,53 @@ button.primary:hover {
   font-weight: 700;
   color: #384152;
   border-bottom: 2px solid #d6d9e0;
+}
+
+.table-row-warning {
+  background: #fff5f5;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.flash-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.flash {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.flash.success {
+  background: #e6fcf5;
+  color: #0f5132;
+  border: 1px solid #c3fae8;
+}
+
+.flash.error {
+  background: #fff5f5;
+  color: #842029;
+  border: 1px solid #ffd6d6;
+}
+
+.pagination {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pagination a {
+  text-decoration: none;
+  color: #4c6ef5;
+  font-weight: 600;
+}
+
+.pagination .disabled {
+  color: #98a2b3;
 }
 
 .muted {

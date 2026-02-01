@@ -17,6 +17,15 @@
 
     <section class="card">
       <h2>Nova retirada</h2>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list">
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
       <form action="{{ url_for('withdraw') }}" method="post" class="form-grid">
         <label>
           Técnico
@@ -55,14 +64,14 @@
           <div>Ação</div>
         </div>
         {% for row in active %}
-        <div class="table-row">
+        <div class="table-row {% if (row['withdrawn_at'] | duration_minutes) >= highlight_minutes %}table-row-warning{% endif %}">
           <div>{{ row['technician_name'] }}</div>
           <div>{{ row['delivered_by'] }}</div>
           <div>{{ row['key_name'] }}</div>
           <div>{{ row['withdrawn_at'] | format_datetime }}</div>
           <div>{{ row['withdrawn_at'] | duration }}</div>
           <div>
-            <form action="{{ url_for('return_key', withdrawal_id=row['id']) }}" method="post">
+            <form action="{{ url_for('return_key', withdrawal_id=row['id']) }}" method="post" onsubmit="return confirm('Confirmar devolução da chave?');">
               <button type="submit">Devolver</button>
             </form>
           </div>
@@ -76,6 +85,21 @@
 
     <section class="card">
       <h2>Histórico recente</h2>
+      <form action="{{ url_for('index') }}" method="get" class="filter-grid">
+        <label>
+          Buscar (técnico/chave)
+          <input name="q" value="{{ search }}" placeholder="Ex.: João ou Torre" />
+        </label>
+        <label>
+          De (data)
+          <input type="date" name="start_date" value="{{ start_date }}" />
+        </label>
+        <label>
+          Até (data)
+          <input type="date" name="end_date" value="{{ end_date }}" />
+        </label>
+        <button type="submit" class="primary">Filtrar</button>
+      </form>
       {% if history %}
       <div class="table">
         <div class="table-row table-header">
@@ -96,6 +120,19 @@
           <div>{{ row['withdrawn_at'] | duration(row['returned_at']) }}</div>
         </div>
         {% endfor %}
+      </div>
+      <div class="pagination">
+        {% if page > 1 %}
+          <a href="{{ url_for('index', page=page-1, q=search, start_date=start_date, end_date=end_date) }}">Anterior</a>
+        {% else %}
+          <span class="disabled">Anterior</span>
+        {% endif %}
+        <span>Página {{ page }} de {{ total_pages }}</span>
+        {% if page < total_pages %}
+          <a href="{{ url_for('index', page=page+1, q=search, start_date=start_date, end_date=end_date) }}">Próxima</a>
+        {% else %}
+          <span class="disabled">Próxima</span>
+        {% endif %}
       </div>
       {% else %}
         <p class="muted">Sem devoluções registradas.</p>
